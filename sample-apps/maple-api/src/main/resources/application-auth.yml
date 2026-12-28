@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: auth-api
+server:
+  port: 5193
+maple:
+  role: auth
+management:
+  tracing:
+    sampling:
+      probability: 0 # sign-in happens before a Journey session exists, so there is nothing to attach spans to

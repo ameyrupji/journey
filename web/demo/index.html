@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Maple Market · Journey demo</title>
+  <link rel="stylesheet" href="/style.css">
+  <script>try{var t=localStorage.getItem('demo.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/catalog" data-route="/catalog"><span class="logo" aria-hidden="true">🍁</span> Maple Market</a>
+    <nav aria-label="Main" id="main-nav" hidden>
+      <a id="nav-catalog" href="/catalog" data-route="/catalog">Catalog</a>
+      <a id="nav-checkout" href="/checkout" data-route="/checkout">Checkout <span id="cart-count" class="pill">0</span></a>
+    </nav>
+    <span id="deploy-badge" class="deploy-badge" hidden></span>
+    <span class="grow"></span>
+    <span class="tag">Journey demo</span>
+    <span id="who" class="who" hidden></span>
+    <button id="logout" type="button" hidden>Sign out</button>
+    <button id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+  </header>
+  <div id="banner" class="banner" role="status" hidden></div>
+  <div id="limit-note" class="limit-note" role="status" hidden></div>
+  <main>
+    <section id="view-login" hidden>
+      <h1>Welcome to Maple Market</h1>
+      <p class="lead">Sign in to start shopping. Journey starts recording when you sign in and stops when you sign out.</p>
+      <form id="login-form" class="card narrow" autocomplete="off">
+        <label>Username
+          <input id="username" name="username" type="text" autocomplete="off" maxlength="64" required placeholder="e.g. jane.doe">
+        </label>
+        <p class="muted small">Demo only: no password is needed.</p>
+        <div class="actions">
+          <button id="login" type="submit" class="primary">Sign in</button>
+        </div>
+        <p id="login-error" class="bad" role="alert" hidden></p>
+      </form>
+    </section>
+    <!-- The catalog and the checkout (which owns /checkout and /confirmation) are micro frontends: the shell loads the version Journey says the visitor gets (Version rollout) into these sections. -->
+    <section id="view-catalog" hidden></section>
+    <section id="view-checkout" hidden></section>
+  </main>
+  <div id="feedback" hidden>
+    <button id="fb-tab" type="button" aria-expanded="false" aria-controls="fb-panel">Give feedback</button>
+    <section id="fb-panel" role="dialog" aria-labelledby="fb-title" aria-hidden="true">
+      <header class="fb-head">
+        <h2 id="fb-title">Tell us what you think</h2>
+        <button id="fb-close" type="button" class="icon" aria-label="Close feedback">×</button>
+      </header>
+      <form id="fb-form" autocomplete="off">
+        <fieldset>
+          <legend>How likely are you to recommend Maple Market to a friend or colleague?</legend>
+          <div class="scores" role="radiogroup" aria-label="Score from 0, not at all likely, to 10, extremely likely"><label class="score"><input type="radio" name="fb-score" value="0"><span>0</span></label><label class="score"><input type="radio" name="fb-score" value="1"><span>1</span></label><label class="score"><input type="radio" name="fb-score" value="2"><span>2</span></label><label class="score"><input type="radio" name="fb-score" value="3"><span>3</span></label><label class="score"><input type="radio" name="fb-score" value="4"><span>4</span></label><label class="score"><input type="radio" name="fb-score" value="5"><span>5</span></label><label class="score"><input type="radio" name="fb-score" value="6"><span>6</span></label><label class="score"><input type="radio" name="fb-score" value="7"><span>7</span></label><label class="score"><input type="radio" name="fb-score" value="8"><span>8</span></label><label class="score"><input type="radio" name="fb-score" value="9"><span>9</span></label><label class="score"><input type="radio" name="fb-score" value="10"><span>10</span></label></div>
+          <div class="scale muted small"><span>Not at all likely</span><span>Extremely likely</span></div>
+        </fieldset>
+        <label>What is the main reason for your score? <span class="muted small">(optional)</span>
+          <textarea id="fb-comment" rows="4" maxlength="500"></textarea>
+        </label>
+        <p class="muted small">Please do not include personal or health information. <span id="fb-count">0 / 500</span></p>
+        <div class="actions">
+          <button id="fb-send" type="submit" class="primary" disabled>Send feedback</button>
+          <button id="fb-cancel" type="button">Cancel</button>
+        </div>
+        <p id="fb-error" class="bad" role="alert" hidden></p>
+      </form>
+      <div id="fb-thanks" role="status" hidden>
+        <h2>Thank you for your feedback</h2>
+        <p class="muted">It helps us make Maple Market better.</p>
+        <button id="fb-done" type="button" class="primary">Close</button>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="/main.ts"></script>
+</body>
+</html>

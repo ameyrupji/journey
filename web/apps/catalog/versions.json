@@ -1,0 +1,5 @@
+[
+  { "version": "1.0.0", "title": "Products only", "notes": "The product list and the cart." },
+  { "version": "1.1.0", "title": "Recommendations", "notes": "Adds You might also like, from the recommendations service." },
+  { "version": "1.2.0", "title": "Sort by price", "notes": "Adds a sort order (featured or price, low to high) to the product list." }
+]

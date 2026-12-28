@@ -1,0 +1,8 @@
+{
+  "name": "@journey/demo",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite --port 5180 --host 127.0.0.1", "build": "vite build", "typecheck": "tsc --noEmit" },
+  "dependencies": { "@journey/sdk": "workspace:*", "@maple/mfe-contract": "workspace:*", "@module-federation/runtime": "^2.9.7" },
+  "devDependencies": { "typescript": "~5.9.0", "vite": "*" }
+}

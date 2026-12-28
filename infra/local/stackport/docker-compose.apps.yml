@@ -1,0 +1,29 @@
+# StackPort for the APPS account emulator (container `journey-apps-emulator`, port 9298): a read-only web console for what
+# infra/terraform/sample-apps created (the site bucket, the CloudFront distribution and its function). Same setup as docker-compose.yml,
+# which shows the Journey account; read its comments for how the bridge and the keys work.
+#
+#   docker compose -f infra/local/stackport/docker-compose.apps.yml up -d     # then open http://127.0.0.1:8091
+#   docker compose -f infra/local/stackport/docker-compose.apps.yml down
+name: journey-apps-stackport
+
+services:
+  stackport:
+    image: davireis/stackport:0.4.13
+    environment:
+      AWS_ENDPOINT_URL: https://127.0.0.1:9298
+      AWS_REGION: us-east-1
+      STACKPORT_ALLOW_WRITES: "false"
+    volumes:
+      - ${HOME}/.aws/emulator:/root/.aws/emulator:ro
+    ports:
+      # 8090 is the Journey account's console.
+      - "127.0.0.1:8091:8080"
+    restart: unless-stopped
+
+  bridge:
+    image: alpine/socat:latest
+    network_mode: "service:stackport"
+    command: ["TCP-LISTEN:9298,fork,reuseaddr,bind=127.0.0.1", "TCP:host.docker.internal:9298"]
+    depends_on:
+      - stackport
+    restart: unless-stopped

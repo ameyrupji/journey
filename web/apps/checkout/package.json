@@ -1,0 +1,13 @@
+{
+  "name": "@maple/checkout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Maple Market checkout micro frontend. Every version in versions.json is built on its own (a Module Federation remote) into web/demo/public/mfe/checkout/<version>/.",
+  "scripts": {
+    "build": "node ../build.mjs checkout",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": { "@maple/mfe-contract": "workspace:*" },
+  "devDependencies": { "@module-federation/vite": "^1.26.0", "typescript": "~5.9.0", "vite": "^8.3.8" }
+}

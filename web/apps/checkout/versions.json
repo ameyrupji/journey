@@ -1,0 +1,4 @@
+[
+  { "version": "1.0.0", "title": "Classic checkout", "notes": "A plain order form. No order-button experiment, no developer tools." },
+  { "version": "2.0.0", "title": "Experiments and tools", "notes": "The place-order button follows the place-order-button flag, and the page has the tools to simulate an outage, a burst of orders and a UI error." }
+]

@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: catalog-api
+server:
+  port: 5191
+maple:
+  role: catalog
+management:
+  otlp:
+    tracing:
+      headers:
+        X-Journey-Key: ${JOURNEY_KEY_CATALOG:key-catalog}

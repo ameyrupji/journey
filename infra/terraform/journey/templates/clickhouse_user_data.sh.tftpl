@@ -1,0 +1,101 @@
+#!/bin/bash
+# Boot script for the Journey ClickHouse node (Amazon Linux 2023, arm64). Runs once as root.
+set -euxo pipefail
+
+# --- data volume -> /var/lib/clickhouse ---
+for i in $(seq 1 60); do [ -b /dev/nvme1n1 ] && break; sleep 2; done
+DEV=/dev/nvme1n1
+blkid $DEV || mkfs -t xfs $DEV
+mkdir -p /var/lib/clickhouse
+grep -q "$DEV" /etc/fstab || echo "$DEV /var/lib/clickhouse xfs defaults,nofail,noatime 0 2" >> /etc/fstab
+mount -a
+
+# --- install ClickHouse from the official rpm repo ---
+curl -fsSL https://packages.clickhouse.com/rpm/clickhouse.repo -o /etc/yum.repos.d/clickhouse.repo
+dnf install -y "clickhouse-server-${ch_version}" "clickhouse-client-${ch_version}"
+chown -R clickhouse:clickhouse /var/lib/clickhouse
+
+# --- user `journey`, password from Secrets Manager (stored hashed, never logged) ---
+PASS=$(aws secretsmanager get-secret-value --region ${region} --secret-id ${password_secret_arn} --query SecretString --output text)
+HASH=$(printf '%s' "$PASS" | sha256sum | cut -d' ' -f1)
+unset PASS
+cat > /etc/clickhouse-server/users.d/journey.xml <<XML
+<clickhouse>
+  <users>
+    <journey>
+      <password_sha256_hex>$HASH</password_sha256_hex>
+      <networks><ip>::/0</ip></networks>
+      <profile>default</profile>
+      <quota>default</quota>
+      <access_management>0</access_management>
+      <grants><query>GRANT ALL ON journey.*</query></grants>
+    </journey>
+  </users>
+</clickhouse>
+XML
+
+# --- listen on the private interface (the SG restricts who can connect) ---
+cat > /etc/clickhouse-server/config.d/listen.xml <<XML
+<clickhouse><listen_host>0.0.0.0</listen_host></clickhouse>
+XML
+
+# --- tiered storage: hot = local EBS, cold = S3 (credentials from the instance role) ---
+cat > /etc/clickhouse-server/config.d/storage.xml <<XML
+<clickhouse>
+  <storage_configuration>
+    <disks>
+      <cold_s3>
+        <type>s3</type>
+        <endpoint>https://${cold_bucket}.s3.${region}.amazonaws.com/data/</endpoint>
+        <use_environment_credentials>true</use_environment_credentials>
+      </cold_s3>
+    </disks>
+    <policies>
+      <tiered>
+        <volumes>
+          <hot><disk>default</disk></hot>
+          <cold><disk>cold_s3</disk></cold>
+        </volumes>
+        <move_factor>0.2</move_factor>
+      </tiered>
+    </policies>
+  </storage_configuration>
+  <merge_tree><storage_policy>tiered</storage_policy></merge_tree>
+  <!-- named endpoint so BACKUP ... TO S3('<url>') can use the instance role -->
+  <s3>
+    <skeleton_backup>
+      <endpoint>https://${backup_bucket}.s3.${region}.amazonaws.com/clickhouse-backups/</endpoint>
+      <use_environment_credentials>true</use_environment_credentials>
+    </skeleton_backup>
+  </s3>
+</clickhouse>
+XML
+
+systemctl enable --now clickhouse-server
+
+# --- daily backup of the journey database to the skeleton bucket ---
+cat > /usr/local/bin/journey-ch-backup.sh <<'SH'
+#!/bin/bash
+set -e
+D=$(date -u +%Y-%m-%d)
+clickhouse-client -q "BACKUP DATABASE journey TO S3('https://${backup_bucket}.s3.${region}.amazonaws.com/clickhouse-backups/$D/')"
+SH
+chmod +x /usr/local/bin/journey-ch-backup.sh
+cat > /etc/systemd/system/journey-ch-backup.service <<UNIT
+[Unit]
+Description=Journey ClickHouse daily backup
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/journey-ch-backup.sh
+UNIT
+cat > /etc/systemd/system/journey-ch-backup.timer <<UNIT
+[Unit]
+Description=Daily Journey ClickHouse backup
+[Timer]
+OnCalendar=*-*-* 03:30:00 UTC
+Persistent=true
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now journey-ch-backup.timer

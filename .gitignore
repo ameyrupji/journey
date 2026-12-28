@@ -1,0 +1,39 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl.bak
+crash.log
+.env
+node_modules/
+node_modules 2/
+dist/
+*.tfstate*
+.terraform.tfstate.lock*
+.DS_Store
+
+# micro frontend builds (node web/apps/build.mjs)
+web/demo/public/mfe/
+
+# build output and local leftovers
+target/
+services/bin/
+services/cmd/query-api/query-api
+web/demo/public/modules/
+*.log
+.vite/
+coverage/
+.idea/
+*.swp
+.env.local
+.env.*.local
+
+# local tool state, not part of the project
+.claude/settings.local.json
+.claude/reference/
+# third-party skills (list and sources: docs/installed-skills.md); only our own skills in .claude/skills/ are committed
+.claude/skills/founder-*/
+.claude/skills/napkin/
+.claude/skills/ponytail*/
+.claude/napkin.md
+.github/modernize/
+integration/\$*

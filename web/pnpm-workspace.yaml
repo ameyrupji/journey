@@ -1,0 +1,6 @@
+packages:
+  - sdk
+  - ui
+  - demo
+  - apps/*
+  - modules/*

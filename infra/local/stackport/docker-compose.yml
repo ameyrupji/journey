@@ -1,0 +1,41 @@
+# StackPort: a read-only web console for the local AWS emulator, to see the infrastructure Terraform created.
+#
+#   docker compose -f infra/local/stackport/docker-compose.yml up -d     # then open http://127.0.0.1:8090
+#   docker compose -f infra/local/stackport/docker-compose.yml down
+#
+# It connects to the emulator that is ALREADY running (container `journey-emulator`, port 9297) and does not touch it, so the
+# emulator's in-memory state is kept. Stackport's own example starts a second emulator and shares its network; we cannot do
+# that without restarting ours (which would wipe everything), so this file does it differently:
+#
+# - The emulator's certificate only covers 127.0.0.1 and localhost. StackPort must therefore reach it as
+#   https://127.0.0.1:9297. The `bridge` container shares StackPort's network and forwards that loopback port to the
+#   emulator on the host (plain TCP, so TLS still runs end to end and the certificate check passes).
+# - Requests have to be signed with the keys the emulator wrote to ~/.aws/emulator/9297 when it started; StackPort finds
+#   those and the CA certificate there by itself (mounted read-only) and picks up new ones if the emulator restarts.
+#
+# Safety: writes are off (the console cannot change the emulator), and the UI is published on 127.0.0.1 only because
+# StackPort has no login. The image is a third-party project, so its version is pinned.
+name: journey-stackport
+
+services:
+  stackport:
+    image: davireis/stackport:0.4.13
+    environment:
+      AWS_ENDPOINT_URL: https://127.0.0.1:9297
+      AWS_REGION: us-east-1
+      STACKPORT_ALLOW_WRITES: "false"
+    volumes:
+      # The emulator's keys and ca.pem (StackPort runs as root and looks in ~/.aws/emulator/<port>/).
+      - ${HOME}/.aws/emulator:/root/.aws/emulator:ro
+    ports:
+      # 8080 is taken by the Journey ingest service, so the console is on 8090.
+      - "127.0.0.1:8090:8080"
+    restart: unless-stopped
+
+  bridge:
+    image: alpine/socat:latest
+    network_mode: "service:stackport" # shares StackPort's network, so it listens on StackPort's 127.0.0.1
+    command: ["TCP-LISTEN:9297,fork,reuseaddr,bind=127.0.0.1", "TCP:host.docker.internal:9297"]
+    depends_on:
+      - stackport
+    restart: unless-stopped

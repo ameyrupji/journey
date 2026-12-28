@@ -1,0 +1,45 @@
+# Maple API: one jar, three roles (catalog, checkout, auth), picked with --spring.profiles.active=<role>.
+spring:
+  application:
+    name: maple-api
+
+server:
+  address: 127.0.0.1 # local demo only
+
+management:
+  # Where and what this service runs, sent with every span as OpenTelemetry resource attributes (the facts Dynatrace and
+  # Sentry show next to an error). Journey ingest keeps an allow-list of them on each request span. In a real deployment
+  # the pipeline sets MAPLE_RELEASE, MAPLE_ENV, CONTAINER_NAME, CONTAINER_IMAGE, GIT_SHA and HOSTNAME.
+  opentelemetry:
+    resource-attributes:
+      service.namespace: maple-market
+      service.version: ${MAPLE_RELEASE:2.4.1}
+      service.instance.id: ${HOSTNAME:local}:${server.port}
+      deployment.environment.name: ${MAPLE_ENV:local}
+      container.name: ${CONTAINER_NAME:maple-${maple.role:api}}
+      container.image.name: ${CONTAINER_IMAGE:ghcr.io/maple-market/maple-api}
+      container.image.tag: ${MAPLE_RELEASE:2.4.1}
+      host.name: ${HOSTNAME:localhost}
+      host.arch: ${os.arch:unknown}
+      os.type: ${os.name:unknown}
+      process.runtime.name: ${java.runtime.name:Java}
+      process.runtime.version: ${java.runtime.version:unknown}
+      vcs.revision: ${GIT_SHA:local}
+  endpoints:
+    web:
+      exposure:
+        include: health
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      # Spans go to the Journey ingest service as OTLP/HTTP protobuf, authenticated with the micro app's key.
+      endpoint: ${JOURNEY_INGEST_URL:http://127.0.0.1:8080}/v1/otlp/v1/traces
+      compression: gzip
+      timeout: 5s
+
+maple:
+  jwt-secret: ${JWT_HS256_SECRET:dev-secret} # demo sign-in only; real apps use the organisation's SSO
+  failure-rate: 0.12                         # share of checkouts that fail with a 503 (demo of failed backend calls)
+  export-delay: 500ms                        # how often finished spans are sent (the SDK default is 5 s)

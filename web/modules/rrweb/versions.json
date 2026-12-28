@@ -1,0 +1,5 @@
+[
+  { "version": "2.1.7", "title": "Earlier release", "notes": "The rrweb release before the one the SDK ships with. Kept to roll people back to if a later one misbehaves." },
+  { "version": "2.2.2", "title": "Current release", "notes": "The rrweb the Journey SDK and the Journey replay player are built with." },
+  { "version": "2.4.0", "title": "Latest release", "notes": "The newest rrweb on npm. Try it on a few people (Version Rollout, app rrweb) before everyone gets it." }
+]

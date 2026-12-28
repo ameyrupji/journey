@@ -1,0 +1,16 @@
+{
+  "name": "@maple/rrweb-module",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds the rrweb versions the Maple Market shell can record sessions with. Which one a visitor gets is Journey's decision (Version rollout, app \"rrweb\"). Each version in versions.json is built on its own into web/demo/public/modules/rrweb/<version>/rrweb.js.",
+  "scripts": {
+    "build": "node ../build.mjs"
+  },
+  "dependencies": {
+    "rrweb-v2-1-7": "npm:rrweb@2.1.7",
+    "rrweb-v2-2-2": "npm:rrweb@2.2.2",
+    "rrweb-v2-4-0": "npm:rrweb@2.4.0"
+  },
+  "devDependencies": { "vite": "^8.3.8" }
+}

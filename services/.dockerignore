@@ -1,0 +1,4 @@
+scripts
+bin
+*.md
+Makefile

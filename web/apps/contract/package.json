@@ -1,0 +1,12 @@
+{
+  "name": "@maple/mfe-contract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Types shared by the Maple Market shell and its micro frontends (nothing runs from here: the shell passes everything in at mount time).",
+  "types": "./index.ts",
+  "main": "./index.ts",
+  "scripts": { "typecheck": "tsc --noEmit -p ." },
+  "dependencies": { "@journey/sdk": "workspace:*" },
+  "devDependencies": { "typescript": "~5.9.0" }
+}

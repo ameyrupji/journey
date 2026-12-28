@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: checkout-api
+server:
+  port: 5192
+maple:
+  role: checkout
+management:
+  otlp:
+    tracing:
+      headers:
+        X-Journey-Key: ${JOURNEY_KEY_CHECKOUT:key-checkout}
